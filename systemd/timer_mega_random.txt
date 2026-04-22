@@ -1,0 +1,119 @@
+Хорошая идея — «гибрид» даёт более стабильное поведение: случайность остаётся, но без крайностей вроде 5 запусков подряд или недель без запусков.
+
+Ниже вариант, который:
+
+* запускается **не чаще, чем раз в 2 дня**
+* но в среднем всё равно стремится к ~раз в 3 дня
+* хранит состояние (timestamp последнего запуска)
+
+---
+
+## 1. Обёртка-скрипт (умный)
+
+```bash id="r6kz3n"
+#!/usr/bin/env bash
+
+STATE_FILE="/var/lib/test-runner/last_run"
+MIN_INTERVAL=$((2 * 24 * 60 * 60))   # 2 дня в секундах
+TARGET_PROB=3                        # 1 из 3 (средняя частота)
+
+now=$(date +%s)
+
+# читаем последний запуск
+if [[ -f "$STATE_FILE" ]]; then
+    last_run=$(cat "$STATE_FILE")
+else
+    last_run=0
+fi
+
+since_last=$((now - last_run))
+
+# 1. Жёсткое ограничение: не чаще чем раз в 2 дня
+if (( since_last < MIN_INTERVAL )); then
+    echo "[$(date)] Слишком рано после последнего запуска — пропуск"
+    exit 0
+fi
+
+# 2. Случайное решение
+if (( RANDOM % TARGET_PROB == 0 )); then
+    echo "[$(date)] Запуск /usr/local/bin/test"
+    
+    # создаём директорию если нет
+    mkdir -p "$(dirname "$STATE_FILE")"
+    
+    # сохраняем время запуска
+    echo "$now" > "$STATE_FILE"
+    
+    exec /usr/local/bin/test
+else
+    echo "[$(date)] Случайный пропуск"
+    exit 0
+fi
+```
+
+---
+
+## 2. Юнит сервиса
+
+```ini id="f3a9xq"
+# /etc/systemd/system/test.service
+
+[Unit]
+Description=Умный случайный запуск test (с ограничением частоты)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/test-wrapper.sh
+
+# Безопасность
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=yes
+```
+
+---
+
+## 3. Таймер (ежедневный)
+
+```ini id="2g8vjm"
+# /etc/systemd/system/test.timer
+
+[Unit]
+Description=Ежедневная проверка для умного случайного запуска test
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=12h
+Persistent=true
+
+Unit=test.service
+
+[Install]
+WantedBy=timers.target
+```
+
+---
+
+## Что ты получаешь
+
+* ❌ Нет частых повторов (минимум 2 дня между запусками)
+* 🎲 Сохраняется случайность
+* 📊 Средняя частота ≈ раз в 3–4 дня
+* 🔄 Устойчиво к перезагрузкам (состояние хранится в `/var/lib`)
+
+---
+
+## Опциональное улучшение (ещё умнее)
+
+Можно добавить «нарастающую вероятность»:
+
+* чем дольше не запускался — тем выше шанс запуска
+
+Например:
+
+* 2 дня → 20%
+* 3 дня → 40%
+* 4+ дней → 80%
+
+Если хочешь, могу написать такую версию — она почти идеально имитирует «рандом, но без перекосов».

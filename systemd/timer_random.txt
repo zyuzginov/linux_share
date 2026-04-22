@@ -1,0 +1,85 @@
+#Вот корректный способ сделать таймер systemd, который будет запускать `/usr/local/bin/test` примерно **раз в 3 дня со случайным сдвигом**.
+#Важно: systemd не умеет «строго случайно раз в N дней», но можно добиться нужного поведения через `OnUnitActiveSec` + `RandomizedDelaySec`.
+---
+
+## 1. Юнит сервиса
+
+```ini
+# /etc/systemd/system/test.service
+
+[Unit]
+Description=Запуск тестового приложения
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/test
+
+# (опционально) защита
+NoNewPrivileges=yes
+PrivateTmp=yes
+```
+
+---
+
+## 2. Таймер
+
+```ini
+# /etc/systemd/system/test.timer
+
+[Unit]
+Description=Таймер для случайного запуска test раз в ~3 дня
+
+[Timer]
+OnBootSec=5min
+# Первый запуск через 5 минут после загрузки
+
+OnUnitActiveSec=3d
+# Базовый интервал — 3 дня после последнего запуска
+
+RandomizedDelaySec=1d
+# Добавляет случайную задержку до 1 дня
+# Итог: запуск будет примерно каждые 3–4 дня в случайное время
+
+Persistent=true
+# Если система была выключена — запуск произойдет при старте
+
+Unit=test.service
+
+[Install]
+WantedBy=timers.target
+```
+
+---
+
+## Как это работает
+
+* `OnUnitActiveSec=3d` → задаёт интервал
+* `RandomizedDelaySec=1d` → добавляет случайность
+* В итоге каждый запуск будет происходить:
+  **через 3 дня + случайно от 0 до 1 дня**
+
+---
+
+## Запуск
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now test.timer
+```
+
+Проверка:
+
+```bash
+systemctl list-timers | grep test
+```
+
+---
+
+## Если нужна *более «рандомная»* логика
+
+Можно усложнить:
+
+* запускать каждый день (`OnCalendar=daily`)
+* а внутри скрипта решать, запускаться или нет (например, через `$RANDOM`)
+
+Если хочешь — могу сделать такой вариант (он даёт почти «настоящую случайность»).

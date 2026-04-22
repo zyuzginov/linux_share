@@ -1,0 +1,63 @@
+# /etc/systemd/system/myservice.service
+
+[Unit]
+Description=Краткое описание сервиса (что он делает)
+Documentation=https://example.com/docs   # (необязательно) ссылка на документацию
+After=network.target                     # запускать после сети (если нужно)
+Wants=network.target                     # мягкая зависимость от сети
+
+[Service]
+Type=simple
+# Тип сервиса:
+# simple — процесс считается запущенным сразу
+# oneshot — для одноразовых задач
+# forking — если процесс форкается (старые демоны)
+# notify — если используется systemd-notify
+
+User=www-data
+Group=www-data
+# От какого пользователя запускать сервис (НЕ root без необходимости)
+
+WorkingDirectory=/opt/myapp
+# Рабочая директория приложения
+
+ExecStart=/usr/bin/python3 /opt/myapp/app.py
+# Основная команда запуска
+
+ExecReload=/bin/kill -HUP $MAINPID
+# Как перезагружать сервис (необязательно)
+
+Restart=on-failure
+# Перезапуск:
+# no — не перезапускать
+# always — всегда
+# on-failure — только при ошибке (рекомендуется)
+
+RestartSec=5s
+# Задержка перед перезапуском
+
+TimeoutStartSec=30
+# Сколько ждать запуска
+
+TimeoutStopSec=30
+# Сколько ждать остановки
+
+# Ограничения безопасности (рекомендуется включать)
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=yes
+
+# Переменные окружения
+Environment=ENV=production
+EnvironmentFile=-/etc/myapp/env
+# "-" означает, что файл необязателен
+
+# Логи
+StandardOutput=journal
+StandardError=journal
+# Можно заменить на syslog или файл
+
+[Install]
+WantedBy=multi-user.target
+# Делает сервис автозапускаемым при старте системы
