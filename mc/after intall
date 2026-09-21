@@ -1,1 +1,2 @@
-# cp /usr/share/mc/syntax/sh.syntax /usr/share/mc/syntax/unknown.syntax
+#!/bin/bash
+sudo cp /usr/share/mc/syntax/sh.syntax /usr/share/mc/syntax/unknown.syntax
