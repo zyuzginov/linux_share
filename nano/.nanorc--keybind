@@ -1,0 +1,109 @@
+# Syntax highlights (path might be different)
+include "/usr/share/nano/*.nanorc"
+include "/usr/share/nano/extra/*.nanorc"
+#set modernbindings	#использовать привычные хоткеи
+#set speller "aspell -c" #использовать словарь для проверки
+#set nohelp       #не показывать подсказки
+#set tempfile    #сохраняет без вопросов (опасно)
+#set softwrap     #переносить длинные строки
+#set atblanks     #заканчивает строку пробелом
+#set smooth       #построчная прокрутка
+#set undo        #отмена действия alt+U и alt+E (фигня)
+#set linenumbers #номера строки
+set mouse        #включает мышь
+set positionlog  #запоминает позицию курсора
+#set fill -85   #делает отступ справа ctrl+j (неудобно)
+#set tabsize 10 #тоже что-то делает (непонятно)
+set backup      #делает бекап (полезно)
+#set backupdir "/home/zool/backup_conf/" #Не использовать ~
+set titlecolor brightyellow,blue #верхняя шапочка синяя с желтым
+set keycolor blue  #снизу экрана синии комбинации клавиш
+set statuscolor brightblack,black #тёмный статус бар снизу
+set numbercolor yellow #цвет номеов строк
+#
+set tabsize 4
+set tabstospaces
+set linenumbers
+set numbercolor yellow,normal
+set scrollercolor grey,normal
+set indicator       # side bar for indicating cur position
+set smarthome       # `Home` jumps to line start first
+set afterends       # `Ctrl+Right` move to word ends instead of word starts
+set wordchars "_"   # recognize '_' as part of a word
+set zap             # delete selected text as a whole
+set atblanks        # soft wrap at blank chars
+set historylog      # remember search history
+set nonewlines      # newline at end of file
+set multibuffer     # read files into multibuffer instead of insert
+set mouse           # enable mouse support
+#set locking         # vim-like file locks
+#set nohelp          # disable help when you are familiar enough
+
+#настройки автовыделения синтакиса для набора текста (для всех файлов)
+syntax "vse" "$"
+# для txt файлов заменить "$" на "\.txt$"
+#цвет кириллицы
+color cyan     "\<[А-Я,а-я,]{1,}\>"
+color red     "[[:space:]]+[[:space:]]+[[:space:]]+[А-Я,]"
+#цвет чисел
+color yellow   "\<[0-9,]{1,}\>"
+#цвет латиницы
+color green    "\<[A-Z,a-z,]{1,}\>"
+
+#сайт с параметрами nanorc
+# https://www.nano-editor.org/dist/v2.9/nanorc.5.html
+#####  Keybindings Cheatsheet  #####
+## ^-Q   quit (^=ctrl, M=alt)
+## M-U   undo
+## M-R   redo
+## ^-C   copy
+## ^-V   paste
+## ^-X   cut
+## ^-K   delete line
+## ^-Bsp delete until word start (or M-Bsp)
+## ^-Del delete until next word
+## ^-S   save file
+## M-/   comment/uncomment
+## M-:   record macro
+## M-;   play macro
+## ^-Space autocomplete word
+## ^-T     terminal (eg. "|xxd")
+
+## M-C   show cursor position
+## ^-L   refresh and center at cursor
+## ^-W   search forwards (= M-W with prompt)
+## ^-E   search backwards (= M-E with prompt)
+## ^-R   replace
+## ^_    goto line number
+## ^-Up  goto previous block
+## ^-Dwn goto next block
+## M-]   goto matching bracket
+## ^-G   goto head of file (vim-like)
+## M-G   goto end of file
+## M-Up  scroll screen up
+## M-Dwn scroll screen down
+## M-Left  switch to previous file
+## M-Rght  switch to next file
+## M-Ins   insert anchor
+## M-PgDwn goto next anchor
+
+bind ^Q   exit          all
+bind ^Z   suspend       main
+bind M-R  redo          main
+bind ^C   copy          main
+bind ^V   paste         main
+bind ^X   cut           main
+bind ^K   zap           main
+bind ^H   chopwordleft  all
+bind M-/  comment       main
+bind ^Space complete    main
+
+bind M-C  location      main
+bind ^E   wherewas      all
+bind M-E  findprevious  all
+bind ^R   replace       main
+bind ^_   gotoline      main
+bind ^G   firstline     all
+bind M-G  lastline      all
+bind ^B   pageup        all  # vim-like support
+bind ^F   pagedown      all  # vim-like support
